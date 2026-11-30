@@ -59,9 +59,11 @@ unsafe extern "C" {
 /// they differ only in how the granule bytes are reached.
 fn scan_granule(bytes: &[u8]) -> u64 {
     assert_eq!(bytes.len(), GRANULE, "a scanned granule is a full granule");
-    bytes.chunks_exact(8).fold(0u64, |acc, chunk| {
-        acc ^ u64::from_ne_bytes(chunk.try_into().expect("an 8-byte chunk"))
-    })
+    bytes
+        .as_chunks::<8>()
+        .0
+        .iter()
+        .fold(0u64, |acc, chunk| acc ^ u64::from_ne_bytes(*chunk))
 }
 
 /// The next replayed index, wrapping every `indices.len()` calls. Base and

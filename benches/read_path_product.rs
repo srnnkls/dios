@@ -1027,10 +1027,14 @@ fn fold_frame(bytes: &[u8]) -> u64 {
         GRANULE_BYTES as usize,
         "binding reads one complete granule"
     );
-    bytes.chunks_exact(8).fold(0_u64, |checksum, chunk| {
-        let word = u64::from_le_bytes(chunk.try_into().expect("granule chunks are eight bytes"));
-        checksum.rotate_left(1) ^ black_box(word)
-    })
+    bytes
+        .as_chunks::<8>()
+        .0
+        .iter()
+        .fold(0_u64, |checksum, chunk| {
+            let word = u64::from_le_bytes(*chunk);
+            checksum.rotate_left(1) ^ black_box(word)
+        })
 }
 
 fn fold_results(results: &[ThreadAccumulator]) -> u64 {

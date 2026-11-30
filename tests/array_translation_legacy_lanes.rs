@@ -4,7 +4,8 @@ use std::path::Path;
 
 use sha2::{Digest as _, Sha256};
 
-/// Content of the legacy lanes at `604410a` (AC-19).
+/// Content of the legacy lanes at `604410a` (AC-19); `mmap_tlb_pressure.rs`
+/// carries the Rust 1.100 `as_chunks` granule scan since.
 const FROZEN_LEGACY_LANES: [(&str, &str); 3] = [
     (
         "benches/mmap_workloads/resident.rs",
@@ -16,7 +17,7 @@ const FROZEN_LEGACY_LANES: [(&str, &str); 3] = [
     ),
     (
         "benches/mmap_tlb_pressure.rs",
-        "b2379867942262ce7f55b05443275bcb6094fe599dacd642a9b6471473e0ef48",
+        "bd08b1eb1e057c23b8ef067e3e05c68a7291bcc0ae49e13d71cfb1d8d7829d0a",
     ),
 ];
 

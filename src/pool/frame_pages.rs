@@ -60,19 +60,28 @@ mod tests {
         let mut index = FramePages::try_new(4, 2).expect("membership");
         let old_file = FileId::new(u64::MAX, 1, u32::MAX);
         let old = PageId::new(old_file, u32::MAX);
-        assert!(pages_for_file(&mut frames, &index, old_file).is_empty());
+        assert_eq!(
+            pages_for_file(&mut frames, &index, old_file),
+            [] as [PageId; 0]
+        );
         publish(&frames, &mut index, 3, old);
         let frame = ReadFrameIdx::new(3);
         frames.advance(frame, FrameState::Evicting);
         assert_eq!(pages_for_file(&mut frames, &index, old_file), [old]);
         frames.advance(frame, FrameState::Free);
         index.remove(3);
-        assert!(pages_for_file(&mut frames, &index, old_file).is_empty());
+        assert_eq!(
+            pages_for_file(&mut frames, &index, old_file),
+            [] as [PageId; 0]
+        );
         let new_file = FileId::new(0, 1, 0);
         let new = PageId::new(new_file, 0);
         publish(&frames, &mut index, 3, new);
         assert_eq!(pages_for_file(&mut frames, &index, new_file), [new]);
-        assert!(pages_for_file(&mut frames, &index, old_file).is_empty());
+        assert_eq!(
+            pages_for_file(&mut frames, &index, old_file),
+            [] as [PageId; 0]
+        );
     }
 
     #[test]

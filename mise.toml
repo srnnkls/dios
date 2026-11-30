@@ -1,7 +1,10 @@
 [tools]
-rust = { version = "1.96.0", components = "clippy,rustfmt" }
+rust = { version = "1.100.1", components = "clippy,rustfmt" }
 actionlint = "1.7.12"
 jq = "1.8.2"
+
+[env]
+DIOS_NIGHTLY = "nightly-2026-11-28"
 
 [tasks.build]
 run = "cargo build"
@@ -29,7 +32,7 @@ run = "cargo doc --no-deps --features bench,mock"
 description = "Miri over the pure-memory unit tests, the session read and the copy-out read: UB, aliasing, uninit reads, data races"
 run = '''
 set -eu
-toolchain=${DIOS_NIGHTLY:-nightly}
+toolchain=$DIOS_NIGHTLY
 rustup component add --toolchain "$toolchain" miri >/dev/null 2>&1 || {
   echo "install the miri component: rustup component add --toolchain $toolchain miri" >&2
   exit 1
@@ -48,7 +51,7 @@ run = "cargo test --release --test loom_pool"
 description = "AddressSanitizer over the syscall-touching integration tests"
 run = '''
 set -eu
-toolchain=${DIOS_NIGHTLY:-nightly}
+toolchain=$DIOS_NIGHTLY
 target=$(rustc "+$toolchain" -vV | sed -n 's/^host: //p')
 [ -n "$target" ] || { echo "could not resolve the host target triple" >&2; exit 1; }
 # Excluded suites that shell out to cargo or mise re-resolve the pinned stable
@@ -87,8 +90,8 @@ docker run --rm --security-opt seccomp=unconfined \
   -v dios-cargo-registry:/cargo -v dios-target-linux:/target \
   -e CARGO_HOME=/cargo -e CARGO_TARGET_DIR=/target \
   -e DIOS_CONTAINER_COMMAND="$usage_command" \
-  -w /src rust:1.96.0-slim-trixie \
-  bash -c 'rustup component add clippy rustfmt >/dev/null 2>&1; set -o pipefail; eval "$DIOS_CONTAINER_COMMAND"'
+  -w /src rust:1.100.0-slim-trixie \
+  bash -c 'rustup -q default 1.100.1 && rustup component add clippy rustfmt >/dev/null 2>&1; set -o pipefail; eval "$DIOS_CONTAINER_COMMAND"'
 """
 
 [tasks.bench]

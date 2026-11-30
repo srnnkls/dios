@@ -264,7 +264,7 @@ fn validate_identity_shape(identity: &ProductIdentity) -> Result<(), String> {
         || !is_lower_hex(&identity.cargo_lock_sha256, 64)
         || !is_lower_hex(&identity.harness_cargo_lock_sha256, 64)
         || !is_lower_hex(&identity.runner_sha256, 64)
-        || !identity.rust_version.starts_with("rustc 1.96.0")
+        || !identity.rust_version.starts_with("rustc 1.100.1")
         || identity.build_profile != "release"
     {
         return Err(

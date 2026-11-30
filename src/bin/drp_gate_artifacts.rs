@@ -15,7 +15,7 @@ const G4_CPU_SET: &str = "0-7";
 const CCX_ZERO_TOPOLOGY: &str = "CCX-0 CPUs 0-3,32-35";
 const G4_TOPOLOGY: &str = "physical CPUs 0-7, SMT siblings 32-39 idle";
 const G4_ITERATIONS: u64 = 2_097_152;
-const RUST_TOOLCHAIN: &str = "rustc 1.96.0";
+const RUST_TOOLCHAIN: &str = "rustc 1.100.1";
 const MISE_TOOLCHAIN: &str = "2026.8.0";
 
 #[derive(Debug)]

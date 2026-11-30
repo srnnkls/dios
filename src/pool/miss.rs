@@ -238,7 +238,7 @@ impl MissInterests {
         );
         interest
             .waiters
-            .fetch_update(Ordering::AcqRel, Ordering::Acquire, |waiters| {
+            .try_update(Ordering::AcqRel, Ordering::Acquire, |waiters| {
                 waiters.checked_add(1)
             })
             .expect("miss waiter count exhausted its fixed u32 bound");
@@ -253,7 +253,7 @@ impl MissInterests {
         );
         let previous = interest
             .waiters
-            .fetch_update(Ordering::AcqRel, Ordering::Acquire, |waiters| {
+            .try_update(Ordering::AcqRel, Ordering::Acquire, |waiters| {
                 waiters.checked_sub(1)
             })
             .expect("a pending capability consumes interest once");
@@ -460,7 +460,7 @@ impl MissTable {
         interests: &MissInterests,
         slots: &mut [Option<MissSlot>],
     ) -> bool {
-        assert!(!slots.is_empty());
+        assert_ne!(slots, []);
         assert!(slots.iter().all(Option::is_none));
         let mut count = 0;
         for (index, entry) in self.slots.iter().enumerate() {

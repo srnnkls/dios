@@ -336,7 +336,7 @@ fn write_manifest_for_products(
                 "cargo_lock_sha256": second_cargo_lock
             }
         ],
-        "toolchain": {"rust": "rustc 1.96.0", "mise": "2026.8.0"},
+        "toolchain": {"rust": "rustc 1.100.1", "mise": "2026.8.0"},
         "benchmark_arguments": benchmark_arguments,
         "runner": {
             "source_sha256": sha256_path(&repository.join(RUNNER_SOURCE)),
@@ -377,9 +377,8 @@ fn expected_smoke_checksum(bytes: &[u8]) -> String {
     for page in [0_usize, 1, 512, 7] {
         let start = page * 4096;
         let frame = &bytes[start..start + 4096];
-        let frame_checksum = frame.chunks_exact(8).fold(0_u64, |fold, chunk| {
-            let word = u64::from_le_bytes(chunk.try_into().expect("eight-byte fold word"));
-            fold.rotate_left(1) ^ word
+        let frame_checksum = frame.as_chunks::<8>().0.iter().fold(0_u64, |fold, chunk| {
+            fold.rotate_left(1) ^ u64::from_le_bytes(*chunk)
         });
         checksum = checksum.rotate_left(7) ^ frame_checksum;
     }
