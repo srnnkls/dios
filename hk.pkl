@@ -1,6 +1,7 @@
-amends "package://github.com/jdx/hk/releases/download/v1.47.0/hk@1.47.0#/Config.pkl"
+amends "package://github.com/jdx/hk/releases/download/v2.14.0/hk@2.14.0#/Config.pkl"
+import ".loqui/hk/gate.pkl"
 
-local rustGlob = List("src/**/*.rs", "benches/**/*.rs", "tests/**/*.rs", "Cargo.toml", "Cargo.lock")
+local rustGlob = List("build.rs", "src/**/*.rs", "benches/**/*.rs", "tests/**/*.rs", "Cargo.toml", "Cargo.lock")
 
 local fast = new Mapping<String, Step> {
   ["fmt"] {
@@ -10,18 +11,22 @@ local fast = new Mapping<String, Step> {
   }
   ["clippy"] {
     glob = rustGlob
-    check = "cargo clippy --all-targets --features bench -- -D warnings"
+    check = "cargo clippy --all-targets --features bench,mock -- -D warnings"
+  }
+  ["doc"] {
+    glob = rustGlob
+    check = "mise run doc"
   }
 }
 
 local heavy = new Mapping<String, Step> {
   ["test"] {
-    glob = rustGlob
-    check = "cargo test --features bench"
+    glob = List("build.rs", "src/**", "benches/**", "tests/**", "Cargo.toml", "Cargo.lock")
+    check = "mise run test-ci"
   }
   // Nightly lanes: UB on the pure-memory unit tests, ASan on the syscall paths.
   ["miri"] {
-    glob = List("src/**/*.rs", "Cargo.toml", "Cargo.lock")
+    glob = List("src/**/*.rs", "tests/read_session.rs", "tests/read_copy.rs", "Cargo.toml", "Cargo.lock")
     check = "mise run miri"
   }
   ["asan"] {
@@ -30,35 +35,9 @@ local heavy = new Mapping<String, Step> {
   }
 }
 
-hooks {
-  ["pre-commit"] {
-    fix = true
-    stage = true
-    fail_on_fix = true
-    // cargo checks read disk not index; stash's --include-untracked path corrupted the worktree.
-    stash = "none"
-    steps = new { ...fast }
-  }
-  ["check"] {
-    steps = new {
-      ...fast
-      ...heavy
-    }
-  }
-  ["post-checkout"] {
-    env {
-      ["MISE_CONFIG_DIR"] = "{{ root }}"
-    }
-    steps {
-      ["worktreeinclude"] {
-        check = "git worktreeinclude apply --quiet"
-      }
-    }
-  }
-  ["fix"] {
-    fix = true
-    steps {
-      ["fmt"] = (fast["fmt"]) { check = null }
-    }
-  }
+hooks = new Mapping<String, Hook> {
+  ...gate.standard(fast, heavy, new Mapping<String, Step> {
+    ["fmt"] = (fast["fmt"]) { check = null }
+  })
+  ...gate.postCheckout
 }

@@ -529,9 +529,9 @@ pub(super) fn word(page: PageNumber, offset: u32) -> u64 {
 #[inline(never)]
 pub(super) fn consume(bytes: &[u8]) -> u64 {
     assert!(bytes.len().is_multiple_of(8));
-    assert!(!bytes.is_empty());
-    bytes.chunks_exact(8).fold(0_u64, |sum, value| {
-        sum.wrapping_add(u64::from_le_bytes(value.try_into().expect("eight bytes")))
+    assert_ne!(bytes, [] as [u8; 0]);
+    bytes.as_chunks::<8>().0.iter().fold(0_u64, |sum, value| {
+        sum.wrapping_add(u64::from_le_bytes(*value))
     })
 }
 

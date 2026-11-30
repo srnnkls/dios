@@ -1412,7 +1412,7 @@ fn validate_manifest_contract(lane: Lane, value: &Value) -> Result<(), String> {
             .is_none_or(|products| products.len() != 2)
         || value["toolchain"]["rust"]
             .as_str()
-            .is_none_or(|rust| !rust.starts_with("rustc 1.96.0"))
+            .is_none_or(|rust| !rust.starts_with("rustc 1.100.1"))
         || value["toolchain"]["mise"]
             .as_str()
             .is_none_or(str::is_empty)

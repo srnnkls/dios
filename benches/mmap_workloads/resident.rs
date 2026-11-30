@@ -216,7 +216,7 @@ fn batches<const TRACE: bool>(
         unreachable!("Dios batch");
     };
     assert!(requests.len().is_multiple_of(16));
-    for (batch, pages) in requests.chunks_exact(16).enumerate() {
+    for (batch, pages) in requests.as_chunks::<16>().0.iter().enumerate() {
         let started = observer.start();
         let first = hit(pool, reader, file, pages[0])?;
         observer.counters.guard_acquisitions += 1;

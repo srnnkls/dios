@@ -232,7 +232,7 @@ mod mechanisms {
         }
 
         fn document(&self, name: &str) -> Value {
-            assert!(!self.consumed_pages.is_empty());
+            assert_ne!(self.consumed_pages, [] as [u32; 0]);
             assert!(self.stages.len() >= 2);
             json!({
                 "scenario": name, "credits": self.credits, "read_limit": self.read_limit,
@@ -252,8 +252,8 @@ mod mechanisms {
     fn checksum(bytes: &[u8]) -> u64 {
         assert_eq!(bytes.len(), GRANULE as usize);
         assert!(bytes.len().is_multiple_of(size_of::<u64>()));
-        bytes.chunks_exact(8).fold(0_u64, |sum, word| {
-            sum.wrapping_add(u64::from_le_bytes(word.try_into().expect("whole u64")))
+        bytes.as_chunks::<8>().0.iter().fold(0_u64, |sum, word| {
+            sum.wrapping_add(u64::from_le_bytes(*word))
         })
     }
 

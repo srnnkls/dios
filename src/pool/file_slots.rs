@@ -221,7 +221,7 @@ mod tests {
         slots.remove(4);
         slots.remove(19);
         slots.remove(27);
-        assert!(members(&slots, first).is_empty());
+        assert_eq!(members(&slots, first), [] as [(usize, PageId); 0]);
         assert_eq!(members(&slots, second), [(11, PageId::new(second, 3))]);
         slots.insert(4, PageId::new(second, 4));
         slots.remove(11);

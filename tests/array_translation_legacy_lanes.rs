@@ -4,11 +4,13 @@ use std::path::Path;
 
 use sha2::{Digest as _, Sha256};
 
-/// Content of the legacy lanes at `604410a` (AC-19).
+/// Content of the legacy lanes at `604410a` (AC-19), with the Rust 1.100
+/// `as_chunks` rewrite of `resident.rs`'s request batches and
+/// `mmap_tlb_pressure.rs`'s granule scan.
 const FROZEN_LEGACY_LANES: [(&str, &str); 3] = [
     (
         "benches/mmap_workloads/resident.rs",
-        "e19890fbce7ba38aac12a9b1ca1b0da1c4b0295db15b9d3921b4ebf917320fe4",
+        "3ff27238a829fd3c9b66d19f0c90261c4a58da23ad73b7184e8da0d714eade2b",
     ),
     (
         "benches/mmap_workloads/engine.rs",
@@ -16,7 +18,7 @@ const FROZEN_LEGACY_LANES: [(&str, &str); 3] = [
     ),
     (
         "benches/mmap_tlb_pressure.rs",
-        "b2379867942262ce7f55b05443275bcb6094fe599dacd642a9b6471473e0ef48",
+        "bd08b1eb1e057c23b8ef067e3e05c68a7291bcc0ae49e13d71cfb1d8d7829d0a",
     ),
 ];
 

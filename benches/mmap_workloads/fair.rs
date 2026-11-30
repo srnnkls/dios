@@ -313,7 +313,7 @@ fn flat_loop(bytes: &[u8], requests: &[u32], repetitions: u32, useful_bytes: usi
 fn chunked_loop(bytes: &[u8], requests: &[u32], repetitions: u32, useful_bytes: usize) -> u64 {
     let mut checksum = 0_u64;
     for _ in 0..repetitions {
-        for chunk in requests.chunks_exact(SESSION_REQUESTS) {
+        for chunk in requests.as_chunks::<SESSION_REQUESTS>().0 {
             for &page in chunk {
                 let page = black_box(page);
                 let start = page as usize * GRANULE as usize;
@@ -517,7 +517,7 @@ fn dios_session_loop(
 ) -> u64 {
     let mut checksum = 0_u64;
     for _ in 0..repetitions {
-        for chunk in requests.chunks_exact(SESSION_REQUESTS) {
+        for chunk in requests.as_chunks::<SESSION_REQUESTS>().0 {
             #[cfg(dios_session_file)]
             let view = match pool.session_file(reader, file) {
                 Ok(view) => view,

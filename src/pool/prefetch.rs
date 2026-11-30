@@ -332,7 +332,7 @@ impl<D: PoolBackend> Pool<D> {
         pages: &[PageId],
         source: Source,
     ) -> Admission {
-        assert!(!pages.is_empty());
+        assert_ne!(pages, []);
         if pages.len() > 1 {
             let outcome = self.prefetch_admit_vector(control, pages, source);
             if matches!(outcome, Admission::Admitted) {

@@ -20,15 +20,15 @@ pub(super) fn create(directory: &Path) -> io::Result<()> {
     for start in (0..=PAGES).step_by(256) {
         let count = (PAGES + 1 - start).min(256) as usize;
         for (offset, page) in chunk
-            .chunks_exact_mut(GRANULE as usize)
+            .as_chunks_mut::<{ GRANULE as usize }>()
+            .0
+            .iter_mut()
             .take(count)
             .enumerate()
         {
             let page_number = PageNumber(start + u32::try_from(offset).expect("chunk page"));
-            for (offset, bytes) in page.chunks_exact_mut(8).enumerate() {
-                bytes.copy_from_slice(
-                    &word(page_number, u32::try_from(offset).expect("word")).to_le_bytes(),
-                );
+            for (offset, bytes) in page.as_chunks_mut::<8>().0.iter_mut().enumerate() {
+                *bytes = word(page_number, u32::try_from(offset).expect("word")).to_le_bytes();
             }
         }
         let bytes = &chunk[..count * GRANULE as usize];

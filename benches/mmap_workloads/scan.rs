@@ -258,7 +258,9 @@ fn finish<const TRACE: bool>(
 ) {
     assert_eq!(bytes.len(), pump.config.granule as usize);
     let sum = bytes
-        .chunks_exact(GRANULE as usize)
+        .as_chunks::<{ GRANULE as usize }>()
+        .0
+        .iter()
         .fold(0_u64, |sum, page| {
             sum.wrapping_add(black_box(consume(black_box(page))))
         });

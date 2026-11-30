@@ -126,10 +126,10 @@ impl Mapping {
             * 8;
         File::open("/proc/self/pagemap")?.read_exact_at(&mut bytes, offset)?;
         Ok(bytes
-            .chunks_exact(8)
-            .map(|entry| {
-                u64::from_ne_bytes(entry.try_into().expect("pagemap entry")) & (1 << 63) != 0
-            })
+            .as_chunks::<8>()
+            .0
+            .iter()
+            .map(|entry| u64::from_ne_bytes(*entry) & (1 << 63) != 0)
             .collect())
     }
 }

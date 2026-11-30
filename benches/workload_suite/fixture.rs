@@ -40,7 +40,12 @@ impl Fixture {
         let mut file = File::create(self.input_path(file_index)).map_err(display_error)?;
         let mut chunk = vec![0_u8; GRANULE as usize * 16].into_boxed_slice();
         for first in (0..FILE_PAGES).step_by(16) {
-            for (offset, page_bytes) in chunk.chunks_exact_mut(GRANULE as usize).enumerate() {
+            for (offset, page_bytes) in chunk
+                .as_chunks_mut::<{ GRANULE as usize }>()
+                .0
+                .iter_mut()
+                .enumerate()
+            {
                 let number = file_index
                     + (first + u32::try_from(offset).map_err(display_error)?) * FILE_COUNT;
                 fill_page(page_bytes, PageNumber(number));
@@ -135,22 +140,18 @@ pub(super) fn page_id(files: &[FileId; 8], page: PageNumber) -> PageId {
 
 pub(super) fn fill_page(bytes: &mut [u8], page: PageNumber) {
     assert_eq!(bytes.len(), GRANULE as usize);
-    for (index, word) in bytes.chunks_exact_mut(8).enumerate() {
-        word.copy_from_slice(
-            &page
-                .word(u32::try_from(index).expect("word index fits u32"))
-                .to_le_bytes(),
-        );
+    for (index, word) in bytes.as_chunks_mut::<8>().0.iter_mut().enumerate() {
+        *word = page
+            .word(u32::try_from(index).expect("word index fits u32"))
+            .to_le_bytes();
     }
 }
 
 #[inline(never)]
 pub(super) fn fold_bytes(bytes: &[u8]) -> u64 {
     assert!(bytes.len().is_multiple_of(8));
-    bytes.chunks_exact(8).fold(0_u64, |sum, word| {
-        sum.wrapping_add(u64::from_le_bytes(
-            word.try_into().expect("eight-byte word"),
-        ))
+    bytes.as_chunks::<8>().0.iter().fold(0_u64, |sum, word| {
+        sum.wrapping_add(u64::from_le_bytes(*word))
     })
 }
 
