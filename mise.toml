@@ -1,7 +1,5 @@
 [tools]
-rust = { version = "1.96.0", profile = "default" }   # pinned; default profile ships clippy+rustfmt (mise's rustup default is minimal)
-hk = { version = "1.47.0", postinstall = "hk install --mise", depends = ["pkl"] }
-pkl = "0.31.0"
+rust = { version = "1.96.0", components = "clippy,rustfmt" }
 actionlint = "1.7.12"
 jq = "1.8.2"
 
@@ -174,3 +172,6 @@ arg "<product_worktree>"
 arg "<harness_dir>"
 '''
 run = 'cargo run --quiet --features bench --bin drp_product_harness -- "$usage_product_worktree" "$usage_harness_dir"'
+
+[tasks.loqui]
+file = "git::https://github.com/srnnkls/loqui.git//bin/loqui?ref=ecd027b20a814f1102991a823cbd940884fa901c"
