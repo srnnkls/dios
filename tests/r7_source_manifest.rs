@@ -254,9 +254,7 @@ fn assert_forbidden_scan_records(scans: &[ForbiddenSymbolScan]) {
 fn extract_clean_base(repository: &Path, destination: &Path) {
     let revision = format!("{CLEAN_BASE}^{{commit}}");
     let resolved = command_output(
-        Command::new("git")
-            .current_dir(repository)
-            .args(["rev-parse", "--verify", &revision]),
+        git(repository).args(["rev-parse", "--verify", &revision]),
         "resolve the clean extraction base",
     );
     assert_eq!(String::from_utf8_lossy(&resolved.stdout).trim(), CLEAN_BASE);
@@ -273,9 +271,7 @@ fn extract_clean_base(repository: &Path, destination: &Path) {
 fn extract_clean_base_file(repository: &Path, destination: &Path, path: &str) {
     let object = format!("{CLEAN_BASE}:{path}");
     let output = command_output(
-        Command::new("git")
-            .current_dir(repository)
-            .args(["show", &object]),
+        git(repository).args(["show", &object]),
         "read a clean-base source file",
     );
     assert!(
@@ -298,10 +294,8 @@ fn extract_clean_base_file(repository: &Path, destination: &Path, path: &str) {
 
 fn apply_carrier(extraction: &Path, carrier: &Path) {
     for check in [true, false] {
-        let mut command = Command::new("git");
-        command
-            .current_dir(extraction)
-            .args(["apply", "--whitespace=nowarn"]);
+        let mut command = git(extraction);
+        command.args(["apply", "--whitespace=nowarn"]);
         if check {
             command.arg("--check");
         }
@@ -394,6 +388,27 @@ fn read_bounded(path: &Path, bytes_max: u64) -> Vec<u8> {
         path.display()
     );
     bytes
+}
+
+/// A git command in DIR that ignores the repository of whatever git invoked the suite.
+fn git(dir: &Path) -> Command {
+    let names = command_output(
+        Command::new("git").args(["rev-parse", "--local-env-vars"]),
+        "list the variables a calling git exports",
+    );
+    let mut command = Command::new("git");
+    for name in String::from_utf8_lossy(&names.stdout).lines() {
+        command.env_remove(name);
+    }
+    command
+        .current_dir(dir)
+        .env("GIT_CONFIG_GLOBAL", "/dev/null")
+        .env("GIT_CONFIG_NOSYSTEM", "1")
+        .env("GIT_AUTHOR_NAME", "Test")
+        .env("GIT_AUTHOR_EMAIL", "test@example.invalid")
+        .env("GIT_COMMITTER_NAME", "Test")
+        .env("GIT_COMMITTER_EMAIL", "test@example.invalid");
+    command
 }
 
 fn command_output(command: &mut Command, purpose: &str) -> Output {

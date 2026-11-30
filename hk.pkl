@@ -3,9 +3,6 @@ import ".loqui/hk/gate.pkl"
 
 local rustGlob = List("build.rs", "src/**/*.rs", "benches/**/*.rs", "tests/**/*.rs", "Cargo.toml", "Cargo.lock")
 
-// Git exports GIT_DIR and its kin to hooks; left set, the suites' git commands act on this repository.
-local isolated = "unset $(git rev-parse --local-env-vars); "
-
 local fast = new Mapping<String, Step> {
   ["fmt"] {
     glob = rustGlob
@@ -25,16 +22,16 @@ local fast = new Mapping<String, Step> {
 local heavy = new Mapping<String, Step> {
   ["test"] {
     glob = List("build.rs", "src/**", "benches/**", "tests/**", "Cargo.toml", "Cargo.lock")
-    check = isolated + "mise run test-ci"
+    check = "mise run test-ci"
   }
   // Nightly lanes: UB on the pure-memory unit tests, ASan on the syscall paths.
   ["miri"] {
     glob = List("src/**/*.rs", "tests/read_session.rs", "tests/read_copy.rs", "Cargo.toml", "Cargo.lock")
-    check = isolated + "mise run miri"
+    check = "mise run miri"
   }
   ["asan"] {
     glob = rustGlob
-    check = isolated + "mise run asan"
+    check = "mise run asan"
   }
 }
 
