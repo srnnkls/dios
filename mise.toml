@@ -177,4 +177,4 @@ arg "<harness_dir>"
 run = 'cargo run --quiet --features bench --bin drp_product_harness -- "$usage_product_worktree" "$usage_harness_dir"'
 
 [tasks.loqui]
-file = "git::https://github.com/srnnkls/loqui.git//bin/loqui?ref=ecd027b20a814f1102991a823cbd940884fa901c"
+file = "git::https://github.com/srnnkls/loqui.git//bin/loqui?ref=main"

@@ -59,9 +59,9 @@ config_digest = "blake3:7b7015bb92cf0b318037702a6cdd81dee41224f734684c2c122cd635
 [[sources]]
 name = "loqui-common"
 git = "https://github.com/srnnkls/loqui.git"
-resolved = "ecd027b20a814f1102991a823cbd940884fa901c"
-commit = "ecd027b20a814f1102991a823cbd940884fa901c"
-digest = "blake3:7e54cfdcc7f00a8fc28ce30ce4071019f0dab44bddf9578344a94badabaaa21a"
+resolved = "df0f98871ccbffd9fa488c9630275aba050765ac"
+commit = "df0f98871ccbffd9fa488c9630275aba050765ac"
+digest = "blake3:2fb06f068e55a8dcada8bf128216f382d46581107065e82503f6c6a11e838ad8"
 config_digest = "blake3:da381a6ace31d38983d6e867d9bd225365a9691a29d499bf5b1c64e52ee5163e"
 
 [[sources]]

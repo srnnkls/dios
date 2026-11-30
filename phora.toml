@@ -34,7 +34,7 @@ include = ["Hazptr*", "detail/HazptrUtils.h", "example/Hazptr*", "test/Hazptr*"]
 [sources.loqui-common]
 repo = "srnnkls/loqui"
 root = "blueprints/common"
-rev = "ecd027b20a814f1102991a823cbd940884fa901c"
+rev = "df0f98871ccbffd9fa488c9630275aba050765ac"
 
 [targets.resources]
 path = "resources"

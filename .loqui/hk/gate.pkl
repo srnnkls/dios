@@ -7,11 +7,23 @@ import "package://github.com/jdx/hk/releases/download/v2.14.0/hk@2.14.0#/Config.
 
 typealias Steps = Mapping<String, Config.Step>
 
-// Every layer's tools resolve to one version locally and in CI.
+// Steps every project runs: one toolchain locally and in CI, and sound workflows.
 local pins: Steps = new {
   ["tool-pins"] {
     glob = List("mise.toml", "mise.*.toml", ".mise.toml", ".config/mise/**", ".tool-versions")
     check = "mise run loqui check-pins"
+  }
+  ["workflows"] {
+    glob = List(
+      ".github/workflows/**",
+      ".github/dependabot.yml",
+      ".github/dependabot.yaml",
+      ".github/jactionlint.yaml",
+      "**/action.yml",
+      "**/action.yaml"
+    )
+    check = "jactionlint {{files}}"
+    fix = "jactionlint --fix {{files}}"
   }
 }
 
